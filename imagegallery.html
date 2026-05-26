@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LENS — Curated Photography Archive</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --surface: #0a0a0c;
+    --surface-light: #121216;
+    --border: #16161c;
+    --border-hover: #2e2e3a;
+    --text: #f5f5f7;
+    --text-muted: #86868b;
+    --accent: #d4af37;
+    --accent-rgb: 212, 175, 55;
+    --accent-hover: #f3e5ab;
+    --font-heading: 'Playfair Display', Georgia, serif;
+    --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-quick: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-hover);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 2.5rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: rgba(5,5,5,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 100;
+  }
+
+  .logo-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .logo {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    line-height: 1;
+    text-decoration: none;
+  }
+  .logo span { color: var(--accent); }
+
+  .tagline {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .header-status {
+    text-align: right;
+  }
+
+  .active-filter-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ── TOOLBAR (SEARCH & SORT) ── */
+  .toolbar {
+    padding: 1.25rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    background: var(--surface);
+  }
+  
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0 1rem;
+    width: 320px;
+    max-width: 100%;
+    transition: var(--transition-quick);
+  }
+  .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.08);
+  }
+  
+  .search-icon {
+    width: 15px; height: 15px;
+    color: var(--text-muted);
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+  }
+  
+  .search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    width: 100%;
+    padding: 0.6rem 0;
+  }
+  
+  .clear-search-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--transition-quick);
+    padding: 0 0.25rem;
+  }
+  .clear-search-btn.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .clear-search-btn:hover {
+    color: var(--text);
+  }
+  
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .sort-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .toolbar-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  
+  .sort-box select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2386868b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: var(--transition-quick);
+  }
+  .sort-box select:hover, .sort-box select:focus {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  
+  .upload-trigger-btn {
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    color: var(--accent);
+    padding: 0.5rem 1.1rem;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition-quick);
+  }
+  .upload-trigger-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    padding: 1.25rem 3rem;
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-right: 0.5rem;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.45rem 1.1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: var(--transition-quick);
+  }
+  .filter-btn:hover { 
+    border-color: var(--accent); 
+    color: var(--accent); 
+  }
+  .filter-btn.active { 
+    background: rgba(212, 175, 55, 0.08); 
+    border-color: var(--accent); 
+    color: var(--accent); 
+  }
+  
+  .filter-btn.fav-filter-btn {
+    border-color: rgba(255, 51, 102, 0.25);
+    color: rgba(255, 51, 102, 0.7);
+  }
+  .filter-btn.fav-filter-btn:hover {
+    border-color: #ff3366;
+    color: #ff3366;
+  }
+  .filter-btn.fav-filter-btn.active {
+    background: rgba(255, 51, 102, 0.08);
+    border-color: #ff3366;
+    color: #ff3366;
+  }
+
+  /* ── FILTER EFFECTS BAR ── */
+  .fx-bar {
+    padding: 1rem 3rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .fx-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .fx-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: var(--transition-quick);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .fx-btn:hover { border-color: var(--text); color: var(--text); }
+  .fx-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(212,175,55,0.06); }
+  .fx-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── GALLERY GRID (TRUE MASONRY) ── */
+  main { padding: 2.5rem 3rem 4rem; }
+
+  .gallery-grid {
+    column-count: 3;
+    column-gap: 1.5rem;
+    width: 100%;
+  }
+  @media (max-width: 1024px) {
+    .gallery-grid { column-count: 2; }
+  }
+  @media (max-width: 640px) {
+    .gallery-grid { column-count: 1; }
+  }
+
+  .card {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 1.5rem;
+    break-inside: avoid;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: var(--transition-smooth);
+    opacity: 0;
+    transform: translateY(20px);
+    animation: cardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: var(--delay, 0s);
+  }
+  
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    border-color: var(--border-hover);
+  }
+
+  .card img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    display: block;
+    min-height: 180px;
+    transition: var(--transition-smooth);
+  }
+  .card:hover img { transform: scale(1.04); }
+
+  /* Overlay */
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5,5,5,0.85) 0%, rgba(5,5,5,0.3) 40%, transparent 70%);
+    opacity: 0;
+    transition: var(--transition-smooth);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem;
+    pointer-events: none;
+  }
+  .card:hover .card-overlay { opacity: 1; }
+
+  .card-title {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-style: italic;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+  .card-meta {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .card-number {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.1em;
+    background: rgba(0,0,0,0.5);
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    z-index: 5;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* Favorites Button on Card */
+  .favorite-toggle {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: rgba(10, 10, 12, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: var(--transition-quick);
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .favorite-toggle svg {
+    width: 14px; height: 14px;
+    transition: var(--transition-quick);
+  }
+  .favorite-toggle:hover {
+    background: var(--text);
+    color: #ff3366;
+    border-color: var(--text);
+    transform: scale(1.08);
+  }
+  .favorite-toggle.active {
+    background: rgba(255, 51, 102, 0.12);
+    color: #ff3366;
+    border-color: rgba(255, 51, 102, 0.35);
+  }
+  .favorite-toggle.active svg {
+    fill: #ff3366;
+    stroke: #ff3366;
+  }
+
+  /* Applied CSS filter classes (handled via body data-attribute) */
+  body[data-fx="grayscale"] .card img, body[data-fx="grayscale"] #lb-img { filter: grayscale(100%); }
+  body[data-fx="sepia"] .card img, body[data-fx="sepia"] #lb-img { filter: sepia(80%) contrast(1.1); }
+  body[data-fx="vivid"] .card img, body[data-fx="vivid"] #lb-img { filter: saturate(180%) contrast(1.15); }
+  body[data-fx="cool"] .card img, body[data-fx="cool"] #lb-img { filter: hue-rotate(180deg) saturate(120%); }
+  body[data-fx="muted"] .card img, body[data-fx="muted"] #lb-img { filter: saturate(40%) brightness(0.9); }
+  body[data-fx="noir"] .card img, body[data-fx="noir"] #lb-img { filter: grayscale(100%) contrast(1.4) brightness(0.85); }
+
+  /* ── LIGHTBOX (AMENDED TO PREMIUM STANDARD) ── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 3, 4, 0.98);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .lightbox.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* Ambient Blur Glow */
+  .lb-ambient-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    filter: blur(120px) saturate(1.4) brightness(0.3);
+    opacity: 0.65;
+    z-index: -1;
+    transition: background-image 0.6s ease;
+  }
+
+  .lb-inner {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 860px;
+  }
+
+  .lb-main-area {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 1.5rem;
+    justify-content: center;
+  }
+
+  .lb-img-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .lb-img-wrap img {
+    max-width: 100%;
+    max-height: 52vh;
+    object-fit: contain;
+    display: block;
+    border-radius: 4px;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.85);
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .lb-img-wrap img.loaded {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .lb-meta-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+    width: 100%;
+    gap: 2rem;
+  }
+
+  .lb-meta-left {
+    flex: 1;
+  }
+
+  .lb-title {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .lb-exif-specs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .exif-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+  }
+
+  .exif-icon {
+    width: 14px; height: 14px;
+    color: var(--accent);
+    opacity: 0.75;
+    flex-shrink: 0;
+  }
+
+  .exif-val {
+    font-size: 0.75rem;
+    font-family: var(--font-body);
+  }
+
+  .lb-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .lb-counter {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+  }
+
+  /* Nav Buttons */
+  .lb-btn {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-muted);
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: var(--transition-quick);
+    flex-shrink: 0;
+    backdrop-filter: blur(8px);
+  }
+  .lb-btn:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+    transform: scale(1.06);
+  }
+
+  .lb-favorite-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-quick);
+  }
+  .lb-favorite-btn svg {
+    width: 16px; height: 16px;
+    transition: var(--transition-quick);
+  }
+  .lb-favorite-btn:hover {
+    border-color: #ff3366;
+    color: #ff3366;
+    background: rgba(255, 51, 102, 0.04);
+    transform: scale(1.05);
+  }
+  .lb-favorite-btn.active {
+    border-color: #ff3366;
+    background: rgba(255, 51, 102, 0.1);
+    color: #ff3366;
+  }
+  .lb-favorite-btn.active svg {
+    fill: #ff3366;
+    stroke: #ff3366;
+  }
+
+  .lb-close {
+    position: absolute;
+    top: -3.5rem;
+    right: 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    padding: 0.45rem 1.1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: var(--transition-quick);
+  }
+  .lb-close:hover { border-color: var(--text); color: var(--text); }
+
+  /* Thumbnails Strip */
+  .lb-strip {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: rgba(10, 10, 12, 0.4);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    max-width: 100%;
+    overflow-x: auto;
+    margin-top: 1rem;
+  }
+
+  .lb-thumb {
+    width: 52px; height: 38px;
+    object-fit: cover;
+    border-radius: 3px;
+    opacity: 0.35;
+    cursor: pointer;
+    transition: var(--transition-quick);
+    flex-shrink: 0;
+    border: 1px solid transparent;
+  }
+  .lb-thumb:hover { opacity: 0.7; }
+  .lb-thumb.active { opacity: 1; border-color: var(--accent); transform: scaleY(1.06); }
+
+  /* ── COUNT BAR ── */
+  .count-bar {
+    padding: 0.8rem 3rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .count-bar span { color: var(--accent); font-weight: 600; }
+
+  /* ── UPLOAD MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 3, 4, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 580px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8);
+    transform: scale(0.96);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-overlay.active .modal-card {
+    transform: scale(1);
+  }
+  .modal-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--text);
+  }
+  .close-modal {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.8rem;
+    cursor: pointer;
+    transition: var(--transition-quick);
+  }
+  .close-modal:hover {
+    color: var(--text);
+  }
+  .modal-form {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .form-row {
+    display: flex;
+    gap: 1.5rem;
+  }
+  @media (max-width: 576px) {
+    .form-row { flex-direction: column; gap: 1.25rem; }
+  }
+  .form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .form-group label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .form-group input, .form-group select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.7rem 1rem;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    outline: none;
+    transition: var(--transition-quick);
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+  }
+  .form-divider {
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+  .source-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: var(--transition-quick);
+  }
+  .tab-btn.active {
+    background: var(--surface-light);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .tab-content {
+    display: none;
+  }
+  .tab-content.active {
+    display: block;
+  }
+  .input-tip {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+  
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    padding: 2.25rem;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition-quick);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .drop-zone:hover, .drop-zone.drag {
+    border-color: var(--accent);
+    background: rgba(212, 175, 55, 0.01);
+  }
+  .drop-icon {
+    width: 32px; height: 32px;
+    color: var(--text-muted);
+    stroke-width: 1.5;
+  }
+  .drop-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .drop-text span {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .file-hidden {
+    display: none;
+  }
+  .file-preview-container {
+    display: none;
+    position: relative;
+    max-width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .file-preview-container.active {
+    display: block;
+  }
+  .file-preview-container img {
+    max-width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .remove-preview-btn {
+    position: absolute;
+    top: 0.5rem; right: 0.5rem;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 24px; height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    transition: var(--transition-quick);
+  }
+  .remove-preview-btn:hover {
+    background: #ff3366;
+  }
+  .submit-form-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.75rem 1.5rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-quick);
+    margin-top: 0.5rem;
+  }
+  .submit-form-btn:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  /* ── PREMIUM CUSTOM FLUID CURSOR ── */
+  @media (pointer: fine) {
+    body {
+      cursor: none;
+    }
+    a, button, select, input, textarea, .card, .lb-thumb, .lb-btn, .close-modal, .favorite-toggle {
+      cursor: none !important;
+    }
+    .custom-cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 999999;
+      display: block;
+    }
+    .cursor-dot {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background-color 0.2s, opacity 0.2s;
+      pointer-events: none;
+    }
+    .cursor-ring {
+      position: absolute;
+      width: 32px; height: 32px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+                  height 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+                  background-color 0.3s, border-color 0.3s;
+      will-change: left, top;
+      pointer-events: none;
+    }
+    .cursor-text {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      color: var(--bg);
+      text-transform: uppercase;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    /* Cursor States */
+    .custom-cursor.hovering .cursor-ring {
+      width: 48px; height: 48px;
+      background: rgba(212, 175, 55, 0.08);
+      border-color: var(--accent);
+    }
+    .custom-cursor.viewing .cursor-ring {
+      width: 56px; height: 56px;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .custom-cursor.viewing .cursor-text {
+      opacity: 1;
+    }
+    .custom-cursor.viewing .cursor-dot {
+      opacity: 0;
+    }
+    .custom-cursor.clicking .cursor-ring {
+      width: 20px; height: 20px;
+      background: rgba(212, 175, 55, 0.3);
+    }
+  }
+  @media (pointer: coarse) {
+    .custom-cursor { display: none; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    header { padding: 1.5rem; }
+    .toolbar, .filter-bar, .fx-bar, main, .count-bar { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .lb-btn { width: 40px; height: 40px; font-size: 0.95rem; }
+  }
+
+  @media (max-width: 480px) {
+    .logo { font-size: 1.6rem; }
+    .lb-strip { display: none; }
+    .search-box { width: 100%; }
+  }
+
+  /* Grain Overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.02;
+    pointer-events: none;
+    z-index: 999998;
+  }
+
+  .no-results {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 6rem 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    display: none;
+  }
+</style>
+</head>
+<body data-fx="none">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-area">
+    <a href="#" class="logo">LENS<span>.</span></a>
+    <div class="tagline">A curated visual archive</div>
+  </div>
+  <div class="header-status">
+    <div class="active-filter-label" id="active-filter-label">All Images</div>
+  </div>
+</header>
+
+<!-- TOOLBAR (SEARCH & SORT & UPLOAD) -->
+<div class="toolbar">
+  <div class="search-box">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <input type="text" id="search-input" placeholder="Search archive by title, camera, lens...">
+    <button class="clear-search-btn" id="clear-search" aria-label="Clear search">&times;</button>
+  </div>
+  <div class="toolbar-actions">
+    <div class="sort-box">
+      <span class="toolbar-label">Sort ↗</span>
+      <select id="sort-select">
+        <option value="default">Default Order</option>
+        <option value="alpha-asc">Title: A – Z</option>
+        <option value="alpha-desc">Title: Z – A</option>
+        <option value="newest">Date Added: Newest</option>
+        <option value="oldest">Date Added: Oldest</option>
+        <option value="shuffle">Random Shuffle</option>
+      </select>
+    </div>
+    <button class="upload-trigger-btn" id="upload-trigger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Add Capture
+    </button>
+  </div>
+</div>
+
+<!-- CATEGORY FILTER BAR -->
+<div class="filter-bar">
+  <span class="filter-label">Category ↗</span>
+  <button class="filter-btn active" data-cat="all">All</button>
+  <button class="filter-btn" data-cat="nature">Nature</button>
+  <button class="filter-btn" data-cat="urban">Urban</button>
+  <button class="filter-btn" data-cat="abstract">Abstract</button>
+  <button class="filter-btn" data-cat="portrait">Portrait</button>
+  <button class="filter-btn" data-cat="travel">Travel</button>
+  <button class="filter-btn fav-filter-btn" data-cat="favorites">&#9829; Saved</button>
+</div>
+
+<!-- FX FILTER BAR -->
+<div class="fx-bar">
+  <span class="fx-label">Filter ↗</span>
+  <button class="fx-btn active" data-fx="none"><span class="fx-dot"></span>Original</button>
+  <button class="fx-btn" data-fx="grayscale"><span class="fx-dot"></span>B&amp;W</button>
+  <button class="fx-btn" data-fx="sepia"><span class="fx-dot"></span>Sepia</button>
+  <button class="fx-btn" data-fx="vivid"><span class="fx-dot"></span>Vivid</button>
+  <button class="fx-btn" data-fx="cool"><span class="fx-dot"></span>Cool</button>
+  <button class="fx-btn" data-fx="muted"><span class="fx-dot"></span>Muted</button>
+  <button class="fx-btn" data-fx="noir"><span class="fx-dot"></span>Noir</button>
+</div>
+
+<!-- COUNT -->
+<div class="count-bar" id="count-bar">Archived <span id="count-num">18</span> captures</div>
+
+<!-- GALLERY -->
+<main>
+  <div class="gallery-grid" id="gallery">
+    <!-- Cards dynamically rendered by JS -->
+  </div>
+</main>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-ambient-bg" id="lb-ambient-bg"></div>
+  <div class="lb-inner">
+    <button class="lb-close" id="lb-close">ESC / CLOSE</button>
+    <div class="lb-main-area">
+      <button class="lb-btn" id="lb-prev">&#8592;</button>
+      <div class="lb-img-wrap">
+        <img src="" alt="" id="lb-img">
+        
+        <div class="lb-meta-panel">
+          <div class="lb-meta-left">
+            <h2 class="lb-title" id="lb-title"></h2>
+            <div class="lb-exif-specs" id="lb-exif-specs">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+          <div class="lb-meta-right">
+            <button class="lb-favorite-btn" id="lb-favorite-btn" title="Toggle Favorite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </button>
+            <div class="lb-counter" id="lb-counter"></div>
+          </div>
+        </div>
+        
+      </div>
+      <button class="lb-btn" id="lb-next">&#8594;</button>
+    </div>
+    <div class="lb-strip" id="lb-strip"></div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title">Archive a New Capture</h2>
+      <button class="close-modal" id="close-upload">&times;</button>
+    </div>
+    <form id="upload-form" class="modal-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="img-title">Capture Title</label>
+          <input type="text" id="img-title" required placeholder="e.g. Alpine Silence">
+        </div>
+        <div class="form-group">
+          <label for="img-cat">Gallery Category</label>
+          <select id="img-cat" required>
+            <option value="nature">Nature</option>
+            <option value="urban">Urban</option>
+            <option value="abstract">Abstract</option>
+            <option value="portrait">Portrait</option>
+            <option value="travel">Travel</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Image Source</label>
+        <div class="source-tabs">
+          <button type="button" class="tab-btn active" data-tab="url">Image URL</button>
+          <button type="button" class="tab-btn" data-tab="file">Local File</button>
+        </div>
+        
+        <div class="tab-content active" id="tab-url">
+          <input type="url" id="img-url" placeholder="https://images.unsplash.com/photo-...">
+          <p class="input-tip">Enter a high-quality web address (Unsplash, Pexels, etc.)</p>
+        </div>
+        
+        <div class="tab-content" id="tab-file">
+          <div class="drop-zone" id="drop-zone">
+            <svg class="drop-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            <span class="drop-text">Drag and drop your image file or <span>browse</span></span>
+            <input type="file" id="file-input" accept="image/*" class="file-hidden">
+            <div class="file-preview-container" id="file-preview-container">
+              <img id="file-preview" src="" alt="Preview">
+              <button type="button" class="remove-preview-btn" id="remove-preview">&times;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-divider">Camera EXIF Metadata (Optional)</div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="img-camera">Camera Body</label>
+          <input type="text" id="img-camera" placeholder="e.g. Fujifilm X-T5">
+        </div>
+        <div class="form-group">
+          <label for="img-lens">Lens Model</label>
+          <input type="text" id="img-lens" placeholder="e.g. XF 35mm f/1.4 R">
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="img-exif">EXIF Settings (Aperture, Shutter, ISO)</label>
+          <input type="text" id="img-exif" placeholder="e.g. f/2.8 · 1/250s · ISO 160">
+        </div>
+        <div class="form-group">
+          <label for="img-date">Date Captured</label>
+          <input type="text" id="img-date" placeholder="e.g. May 2026">
+        </div>
+      </div>
+      
+      <button type="submit" class="submit-form-btn">Publish to Archive</button>
+    </form>
+  </div>
+</div>
+
+<!-- PREMIUM CUSTOM CURSOR INTERACTIVE WRAPPER -->
+<div class="custom-cursor" id="custom-cursor">
+  <div class="cursor-dot"></div>
+  <div class="cursor-ring"></div>
+  <div class="cursor-text" id="cursor-text"></div>
+</div>
+
+<script>
+  // ── ARCHIVE MASTER COLLECTION ──────────────────────────
+  const initialImages = [
+    { 
+      id: 1, 
+      src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=150&q=60', 
+      title: 'Alpine Silence', 
+      cat: 'nature', 
+      camera: 'Fujifilm X-T5', 
+      lens: 'XF 16-55mm f/2.8 R LM WR', 
+      settings: 'f/8 · 1/125s · ISO 160', 
+      date: 'October 2025' 
+    },
+    { 
+      id: 2, 
+      src: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=150&q=60', 
+      title: 'City Spires', 
+      cat: 'urban', 
+      camera: 'Sony A7R V', 
+      lens: 'FE 24-70mm f/2.8 GM II', 
+      settings: 'f/5.6 · 1/80s · ISO 400', 
+      date: 'January 2026' 
+    },
+    { 
+      id: 3, 
+      src: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=150&q=60', 
+      title: 'Chromatic Dream', 
+      cat: 'abstract', 
+      camera: 'Leica Q3', 
+      lens: 'Summilux 28mm f/1.7 ASPH', 
+      settings: 'f/1.7 · 1/60s · ISO 800', 
+      date: 'September 2025' 
+    },
+    { 
+      id: 4, 
+      src: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=150&q=60', 
+      title: 'Golden Hour', 
+      cat: 'portrait', 
+      camera: 'Hasselblad X2D 100C', 
+      lens: 'XCD 90mm f/2.5 V', 
+      settings: 'f/2.5 · 1/250s · ISO 64', 
+      date: 'August 2025' 
+    },
+    { 
+      id: 5, 
+      src: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=150&q=60', 
+      title: 'Endless Shore', 
+      cat: 'travel', 
+      camera: 'Canon EOS R5', 
+      lens: 'RF 15-35mm f/2.8 L IS USM', 
+      settings: 'f/11 · 2.5s · ISO 100', 
+      date: 'May 2025' 
+    },
+    { 
+      id: 6, 
+      src: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=150&q=60', 
+      title: 'Into the Wild', 
+      cat: 'nature', 
+      camera: 'Sony A7 IV', 
+      lens: 'FE 70-200mm f/4 G OSS II', 
+      settings: 'f/4 · 1/500s · ISO 200', 
+      date: 'June 2025' 
+    },
+    { 
+      id: 7, 
+      src: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=150&q=60', 
+      title: 'Neon Veins', 
+      cat: 'urban', 
+      camera: 'Sony A7S III', 
+      lens: 'FE 35mm f/1.4 GM', 
+      settings: 'f/1.4 · 1/160s · ISO 1600', 
+      date: 'November 2025' 
+    },
+    { 
+      id: 8, 
+      src: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=150&q=60', 
+      title: 'Liquid Form', 
+      cat: 'abstract', 
+      camera: 'Leica SL2', 
+      lens: 'Vario-Elmarit-SL 24-90mm f/2.8-4', 
+      settings: 'f/5.6 · 1/200s · ISO 100', 
+      date: 'February 2026' 
+    },
+    { 
+      id: 9, 
+      src: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&q=60', 
+      title: 'Still Gaze', 
+      cat: 'portrait', 
+      camera: 'Sony A7R V', 
+      lens: 'FE 85mm f/1.2 GM', 
+      settings: 'f/1.2 · 1/320s · ISO 100', 
+      date: 'July 2025' 
+    },
+    { 
+      id: 10, 
+      src: 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?w=150&q=60', 
+      title: 'Emerald Isle', 
+      cat: 'travel', 
+      camera: 'Fujifilm GFX 100S', 
+      lens: 'GF 32-64mm f/4 R LM WR', 
+      settings: 'f/8 · 1/60s · ISO 100', 
+      date: 'April 2025' 
+    },
+    { 
+      id: 11, 
+      src: 'https://images.unsplash.com/photo-1490750967868-88df5691cc8e?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1490750967868-88df5691cc8e?w=150&q=60', 
+      title: 'Bloom', 
+      cat: 'nature', 
+      camera: 'Canon EOS R6 Mark II', 
+      lens: 'RF 100mm f/2.8 L Macro IS USM', 
+      settings: 'f/3.2 · 1/400s · ISO 250', 
+      date: 'March 2025' 
+    },
+    { 
+      id: 12, 
+      src: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=150&q=60', 
+      title: 'Glass Tower', 
+      cat: 'urban', 
+      camera: 'Hasselblad 907X', 
+      lens: 'XCD 28mm f/4 P', 
+      settings: 'f/8 · 1/250s · ISO 64', 
+      date: 'December 2025' 
+    },
+    { 
+      id: 13, 
+      src: 'https://images.unsplash.com/photo-1552084117-56a987666449?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1552084117-56a987666449?w=150&q=60', 
+      title: 'Ripple Effect', 
+      cat: 'abstract', 
+      camera: 'Sony A7R V', 
+      lens: 'FE 90mm f/2.8 Macro G OSS', 
+      settings: 'f/5.6 · 1/1000s · ISO 100', 
+      date: 'May 2025' 
+    },
+    { 
+      id: 14, 
+      src: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&q=60', 
+      title: 'Chiaroscuro', 
+      cat: 'portrait', 
+      camera: 'Leica M11', 
+      lens: 'Summilux-M 50mm f/1.4 ASPH', 
+      settings: 'f/1.4 · 1/180s · ISO 64', 
+      date: 'October 2025' 
+    },
+    { 
+      id: 15, 
+      src: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=150&q=60', 
+      title: 'Venetian Light', 
+      cat: 'travel', 
+      camera: 'Fujifilm X-T5', 
+      lens: 'XF 35mm f/1.4 R', 
+      settings: 'f/2.8 · 1/1000s · ISO 160', 
+      date: 'September 2025' 
+    },
+    { 
+      id: 16, 
+      src: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=150&q=60', 
+      title: 'Summit Reach', 
+      cat: 'nature', 
+      camera: 'Sony A7R V', 
+      lens: 'FE 16-35mm f/2.8 GM II', 
+      settings: 'f/8 · 1/250s · ISO 100', 
+      date: 'July 2025' 
+    },
+    { 
+      id: 17, 
+      src: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=150&q=60', 
+      title: 'Urban Grid', 
+      cat: 'urban', 
+      camera: 'Canon EOS R5', 
+      lens: 'RF 24-70mm f/2.8 L IS USM', 
+      settings: 'f/4 · 1/120s · ISO 400', 
+      date: 'November 2025' 
+    },
+    { 
+      id: 18, 
+      src: 'https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?w=1200&q=85', 
+      thumb: 'https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?w=150&q=60', 
+      title: 'Fractured', 
+      cat: 'abstract', 
+      camera: 'Leica M11', 
+      lens: 'Apo-Summicron-M 35mm f/2 ASPH', 
+      settings: 'f/5.6 · 1/500s · ISO 125', 
+      date: 'August 2025' 
+    }
+  ];
+
+  // ── APP STATE MANAGEMENT ──────────────────────────────
+  const AppState = {
+    items: [],
+    activeCat: 'all',
+    activeFx: 'none',
+    searchQuery: '',
+    sortBy: 'default',
+    lbIndex: 0,
+    favorites: new Set(),
+    filtered: []
+  };
+
+  // ── LOAD & PERSIST STATE ──────────────────────────────
+  function initData() {
+    // 1. Load favorites
+    const savedFavorites = localStorage.getItem('lens_favorites');
+    if (savedFavorites) {
+      AppState.favorites = new Set(JSON.parse(savedFavorites));
+    }
+
+    // 2. Load custom user images
+    const savedCustom = localStorage.getItem('lens_custom_images');
+    let customImages = [];
+    if (savedCustom) {
+      customImages = JSON.parse(savedCustom);
+    }
+
+    AppState.items = [...initialImages, ...customImages];
+  }
+
+  function toggleFavorite(id) {
+    if (AppState.favorites.has(id)) {
+      AppState.favorites.delete(id);
+    } else {
+      AppState.favorites.add(id);
+    }
+    
+    localStorage.setItem('lens_favorites', JSON.stringify(Array.from(AppState.favorites)));
+    
+    // Smoothly update UI elements
+    renderGallery();
+    
+    if (lightbox.classList.contains('open')) {
+      updateLightboxFavoriteState();
+    }
+  }
+
+  function updateLightboxFavoriteState() {
+    const current = AppState.filtered[AppState.lbIndex];
+    const favBtn = document.getElementById('lb-favorite-btn');
+    if (current && AppState.favorites.has(current.id)) {
+      favBtn.classList.add('active');
+    } else {
+      favBtn.classList.remove('active');
+    }
+  }
+
+  // ── RENDER COMPONENT: GALLERY GRID ────────────────────
+  const gallery = document.getElementById('gallery');
+
+  function renderGallery() {
+    let list = [...AppState.items];
+
+    // Filter by Category
+    if (AppState.activeCat === 'favorites') {
+      list = list.filter(img => AppState.favorites.has(img.id));
+    } else if (AppState.activeCat !== 'all') {
+      list = list.filter(img => img.cat === AppState.activeCat);
+    }
+
+    // Filter by Fuzzy Search
+    if (AppState.searchQuery.trim() !== '') {
+      const q = AppState.searchQuery.toLowerCase();
+      list = list.filter(img => {
+        return (img.title && img.title.toLowerCase().includes(q)) ||
+               (img.cat && img.cat.toLowerCase().includes(q)) ||
+               (img.camera && img.camera.toLowerCase().includes(q)) ||
+               (img.lens && img.lens.toLowerCase().includes(q));
+      });
+    }
+
+    // Sort items
+    if (AppState.sortBy === 'alpha-asc') {
+      list.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (AppState.sortBy === 'alpha-desc') {
+      list.sort((a, b) => b.title.localeCompare(a.title));
+    } else if (AppState.sortBy === 'newest') {
+      list.sort((a, b) => b.id - a.id);
+    } else if (AppState.sortBy === 'oldest') {
+      list.sort((a, b) => a.id - b.id);
+    } else if (AppState.sortBy === 'shuffle') {
+      list.sort(() => Math.random() - 0.5);
+    }
+
+    AppState.filtered = list;
+
+    // Flush and render
+    gallery.innerHTML = '';
+    const noResults = document.createElement('div');
+    noResults.className = 'no-results';
+    noResults.textContent = 'No captures match your active search or filters.';
+    gallery.appendChild(noResults);
+
+    if (list.length === 0) {
+      noResults.style.display = 'block';
+    } else {
+      noResults.style.display = 'none';
+      list.forEach((img, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.setProperty('--delay', `${idx * 0.04}s`);
+        
+        const isFav = AppState.favorites.has(img.id);
+
+        card.innerHTML = `
+          <img src="${img.src}" alt="${img.title}" loading="lazy">
+          <button class="favorite-toggle ${isFav ? 'active' : ''}" data-id="${img.id}" title="Save Capture">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </button>
+          <div class="card-overlay">
+            <div class="card-title">${img.title}</div>
+            <div class="card-meta">
+              <span>${img.cat}</span>
+              <span>${img.camera || 'Leica M11'}</span>
+            </div>
+          </div>
+          <span class="card-number">${String(idx + 1).padStart(2, '0')}</span>
+        `;
+
+        card.addEventListener('click', e => {
+          if (e.target.closest('.favorite-toggle')) return;
+          openLightbox(idx);
+        });
+
+        card.querySelector('.favorite-toggle').addEventListener('click', e => {
+          e.stopPropagation();
+          toggleFavorite(img.id);
+        });
+
+        gallery.appendChild(card);
+      });
+    }
+
+    document.getElementById('count-num').textContent = list.length;
+  }
+
+  // ── RENDER COMPONENT: DYNAMIC EFFECTS ─────────────────
+  function applyFx() {
+    document.body.setAttribute('data-fx', AppState.activeFx);
+  }
+
+  // ── LIGHTBOX (ELITE PRESENTATION) ─────────────────────
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lb-img');
+  const lbAmbientBg = document.getElementById('lb-ambient-bg');
+  const lbTitle = document.getElementById('lb-title');
+  const lbCounter = document.getElementById('lb-counter');
+  const lbStrip = document.getElementById('lb-strip');
+  const lbFavoriteBtn = document.getElementById('lb-favorite-btn');
+
+  function openLightbox(idx) {
+    AppState.lbIndex = idx;
+    updateLightbox();
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function updateLightbox() {
+    const img = AppState.filtered[AppState.lbIndex];
+    if (!img) return;
+
+    // Premium Crossfade Transition (asynchronous onload activation)
+    lbImg.classList.remove('loaded');
+    lbAmbientBg.style.backgroundImage = `url(${img.src})`;
+    
+    lbImg.src = img.src;
+    lbImg.alt = img.title;
+    lbImg.onload = () => {
+      lbImg.classList.add('loaded');
+    };
+
+    lbTitle.textContent = img.title;
+    lbCounter.textContent = `${String(AppState.lbIndex + 1).padStart(2, '0')} / ${String(AppState.filtered.length).padStart(2, '0')}`;
+
+    // Render Clean SVG EXIF specs
+    const exifSpecs = document.getElementById('lb-exif-specs');
+    exifSpecs.innerHTML = `
+      <div class="exif-item">
+        <svg class="exif-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        <span class="exif-val">${img.camera || 'Unknown Camera'}</span>
+      </div>
+      <div class="exif-item">
+        <svg class="exif-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+        <span class="exif-val">${img.lens || 'Prime Capture Lens'}</span>
+      </div>
+      <div class="exif-item">
+        <svg class="exif-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="6" x2="12" y2="12"></line><line x1="12" y1="12" x2="16" y2="14"></line></svg>
+        <span class="exif-val">${img.settings || 'Manual Settings'}</span>
+      </div>
+      <div class="exif-item">
+        <svg class="exif-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span class="exif-val">${img.date || 'Recent Archive'}</span>
+      </div>
+    `;
+
+    updateLightboxFavoriteState();
+
+    // Rebuild bottom strip thumbnails
+    lbStrip.innerHTML = '';
+    AppState.filtered.forEach((im, i) => {
+      const thumbImg = document.createElement('img');
+      thumbImg.src = im.thumb;
+      thumbImg.className = 'lb-thumb' + (i === AppState.lbIndex ? ' active' : '');
+      thumbImg.addEventListener('click', () => {
+        AppState.lbIndex = i;
+        updateLightbox();
+      });
+      lbStrip.appendChild(thumbImg);
+    });
+
+    // Center active thumbnail within strip
+    setTimeout(() => {
+      const active = lbStrip.querySelector('.active');
+      if (active) active.scrollIntoView({ inline: 'center', behavior: 'smooth' });
+    }, 50);
+  }
+
+  // Lightbox Events
+  document.getElementById('lb-prev').addEventListener('click', () => {
+    AppState.lbIndex = (AppState.lbIndex - 1 + AppState.filtered.length) % AppState.filtered.length;
+    updateLightbox();
+  });
+  
+  document.getElementById('lb-next').addEventListener('click', () => {
+    AppState.lbIndex = (AppState.lbIndex + 1) % AppState.filtered.length;
+    updateLightbox();
+  });
+
+  document.getElementById('lb-close').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  lbFavoriteBtn.addEventListener('click', () => {
+    const current = AppState.filtered[AppState.lbIndex];
+    if (current) toggleFavorite(current.id);
+  });
+
+  // Photographers Flagging Keys (Space / F key toggles Favorite)
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'ArrowRight') {
+      AppState.lbIndex = (AppState.lbIndex + 1) % AppState.filtered.length;
+      updateLightbox();
+    }
+    if (e.key === 'ArrowLeft') {
+      AppState.lbIndex = (AppState.lbIndex - 1 + AppState.filtered.length) % AppState.filtered.length;
+      updateLightbox();
+    }
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === ' ' || e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      const current = AppState.filtered[AppState.lbIndex];
+      if (current) toggleFavorite(current.id);
+    }
+  });
+
+  // ── FUZZY SEARCH INTERACTIONS ────────────────────────
+  const searchInput = document.getElementById('search-input');
+  const clearSearch = document.getElementById('clear-search');
+
+  searchInput.addEventListener('input', e => {
+    AppState.searchQuery = e.target.value;
+    if (AppState.searchQuery.trim() !== '') {
+      clearSearch.classList.add('visible');
+    } else {
+      clearSearch.classList.remove('visible');
+    }
+    renderGallery();
+  });
+
+  clearSearch.addEventListener('click', () => {
+    searchInput.value = '';
+    AppState.searchQuery = '';
+    clearSearch.classList.remove('visible');
+    searchInput.focus();
+    renderGallery();
+  });
+
+  // ── SORTING SELECT ────────────────────────────────────
+  const sortSelect = document.getElementById('sort-select');
+  sortSelect.addEventListener('change', e => {
+    AppState.sortBy = e.target.value;
+    renderGallery();
+  });
+
+  // ── CATEGORY TAB FILTER ───────────────────────────────
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      AppState.activeCat = btn.dataset.cat;
+      
+      let label = 'All Images';
+      if (AppState.activeCat === 'favorites') label = 'Saved Collections';
+      else if (AppState.activeCat !== 'all') {
+        label = AppState.activeCat.charAt(0).toUpperCase() + AppState.activeCat.slice(1);
+      }
+      
+      document.getElementById('active-filter-label').textContent = label;
+      renderGallery();
+    });
+  });
+
+  // ── FX SELECTIONS ─────────────────────────────────────
+  document.querySelectorAll('.fx-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fx-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      AppState.activeFx = btn.dataset.fx;
+      applyFx();
+    });
+  });
+
+  // ── PORTFOLIO ADD CAPTURE MODAL ───────────────────────
+  const uploadModal = document.getElementById('upload-modal');
+  const uploadTrigger = document.getElementById('upload-trigger');
+  const closeUpload = document.getElementById('close-upload');
+  const uploadForm = document.getElementById('upload-form');
+
+  uploadTrigger.addEventListener('click', () => {
+    uploadModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  });
+
+  function closeUploadModal() {
+    uploadModal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  closeUpload.addEventListener('click', closeUploadModal);
+  uploadModal.addEventListener('click', e => {
+    if (e.target === uploadModal) closeUploadModal();
+  });
+
+  // Form Tab Switching
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+  let activeTab = 'url';
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      tabContents.forEach(c => c.classList.remove('active'));
+      
+      btn.classList.add('active');
+      activeTab = btn.dataset.tab;
+      document.getElementById(`tab-${activeTab}`).classList.add('active');
+    });
+  });
+
+  // Drag & Drop + Local File Reader Logic
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const previewContainer = document.getElementById('file-preview-container');
+  const filePreview = document.getElementById('file-preview');
+  const removePreview = document.getElementById('remove-preview');
+  let base64Image = '';
+
+  dropZone.addEventListener('click', e => {
+    if (e.target.closest('#remove-preview')) return;
+    fileInput.click();
+  });
+
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('drag');
+  });
+
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      handleFile(file);
+    }
+  });
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) handleFile(file);
+  });
+
+  function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      base64Image = e.target.result;
+      filePreview.src = base64Image;
+      previewContainer.classList.add('active');
+      dropZone.querySelector('.drop-icon').style.display = 'none';
+      dropZone.querySelector('.drop-text').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  removePreview.addEventListener('click', e => {
+    e.stopPropagation();
+    base64Image = '';
+    fileInput.value = '';
+    previewContainer.classList.remove('active');
+    dropZone.querySelector('.drop-icon').style.display = 'block';
+    dropZone.querySelector('.drop-text').style.display = 'block';
+  });
+
+  // Submit and Save Capture
+  uploadForm.addEventListener('submit', e => {
+    e.preventDefault();
+    
+    const title = document.getElementById('img-title').value.trim();
+    const cat = document.getElementById('img-cat').value;
+    const camera = document.getElementById('img-camera').value.trim() || 'Custom Capture';
+    const lens = document.getElementById('img-lens').value.trim() || 'Manual Prime';
+    const settings = document.getElementById('img-exif').value.trim() || 'f/2.8 · 1/125s · ISO 100';
+    const date = document.getElementById('img-date').value.trim() || 'Recently Captured';
+
+    let src = '';
+    if (activeTab === 'url') {
+      src = document.getElementById('img-url').value.trim();
+      if (!src) {
+        alert('Please provide a valid image URL');
+        return;
+      }
+    } else {
+      src = base64Image;
+      if (!src) {
+        alert('Please select or drag an image file first');
+        return;
+      }
+    }
+
+    const newImg = {
+      id: Date.now(),
+      src: src,
+      thumb: src,
+      title: title,
+      cat: cat,
+      camera: camera,
+      lens: lens,
+      settings: settings,
+      date: date
+    };
+
+    // Save to LocalStorage list
+    const savedCustom = localStorage.getItem('lens_custom_images');
+    let customImages = savedCustom ? JSON.parse(savedCustom) : [];
+    customImages.push(newImg);
+    localStorage.setItem('lens_custom_images', JSON.stringify(customImages));
+
+    // Update App State
+    AppState.items.push(newImg);
+    renderGallery();
+
+    // Cleanup and Reset Form
+    closeUploadModal();
+    uploadForm.reset();
+    if (removePreview) removePreview.click();
+    document.getElementById('img-url').value = '';
+  });
+
+  // ── PREMIUM CUSTOM FLUID CURSOR ───────────────────────
+  const cursor = document.getElementById('custom-cursor');
+  const cursorDot = cursor.querySelector('.cursor-dot');
+  const cursorRing = cursor.querySelector('.cursor-ring');
+  const cursorText = cursor.querySelector('.cursor-text');
+
+  let mouse = { x: 0, y: 0 };
+  let ringPos = { x: 0, y: 0 };
+  let cursorActive = false;
+
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    
+    if (!cursorActive) {
+      cursor.style.opacity = '1';
+      cursorActive = true;
+    }
+    
+    cursorDot.style.left = `${mouse.x}px`;
+    cursorDot.style.top = `${mouse.y}px`;
+  });
+
+  // Lerp motion frame loop
+  function updateCursor() {
+    const dx = mouse.x - ringPos.x;
+    const dy = mouse.y - ringPos.y;
+    
+    ringPos.x += dx * 0.15;
+    ringPos.y += dy * 0.15;
+    
+    cursorRing.style.left = `${ringPos.x}px`;
+    cursorRing.style.top = `${ringPos.y}px`;
+    
+    cursorText.style.left = `${ringPos.x}px`;
+    cursorText.style.top = `${ringPos.y}px`;
+    
+    requestAnimationFrame(updateCursor);
+  }
+  updateCursor();
+
+  // Handle Dynamic Hover States via Event Delegation
+  document.addEventListener('mouseover', e => {
+    const target = e.target;
+    
+    const card = target.closest('.card');
+    const lbBtn = target.closest('.lb-btn');
+    const lbClose = target.closest('#lb-close');
+    const interactive = target.closest('a, button, select, input, .lb-thumb, .favorite-toggle, .upload-trigger-btn');
+    
+    cursor.className = 'custom-cursor';
+    cursorText.textContent = '';
+    
+    if (card) {
+      cursor.classList.add('viewing');
+      cursorText.textContent = 'View';
+    } else if (lbBtn) {
+      cursor.classList.add('viewing');
+      cursorText.textContent = lbBtn.id === 'lb-prev' ? 'Prev' : 'Next';
+    } else if (lbClose) {
+      cursor.classList.add('viewing');
+      cursorText.textContent = 'Close';
+    } else if (interactive) {
+      cursor.classList.add('hovering');
+    }
+  });
+
+  document.addEventListener('mousedown', () => {
+    cursor.classList.add('clicking');
+  });
+  document.addEventListener('mouseup', () => {
+    cursor.classList.remove('clicking');
+  });
+
+  // Detect coarse pointers and disable cursor styling
+  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  if (isTouchDevice) {
+    cursor.style.display = 'none';
+    document.body.style.cursor = 'default';
+    const style = document.createElement('style');
+    style.innerHTML = `
+      body { cursor: auto !important; }
+      a, button, select, input, textarea, .card, .lb-thumb, .lb-btn, .close-modal, .favorite-toggle { cursor: pointer !important; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // ── INIT ──────────────────────────────────────────────
+  initData();
+  renderGallery();
+</script>
+</body>
+</html>
